@@ -1,0 +1,877 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FinanzasPro - Con Gráficos</title>
+    <!-- Chart.js desde CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <style>
+        /* ===== ESTILOS GENERALES ===== */
+        * {
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Roboto, system-ui, sans-serif;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background: #f4f7fc;
+            display: flex;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .app {
+            max-width: 1500px;
+            width: 100%;
+            background: white;
+            border-radius: 24px;
+            padding: 24px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.08);
+        }
+
+        /* Header */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .logo h1 {
+            font-size: 24px;
+            font-weight: 700;
+            color: #0b1e33;
+        }
+
+        .logo span {
+            color: #2a7de1;
+        }
+
+        .year-selector {
+            background: #eef2f6;
+            padding: 8px 16px;
+            border-radius: 40px;
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .year-selector button {
+            background: none;
+            border: none;
+            font-size: 20px;
+            cursor: pointer;
+            padding: 4px 12px;
+            border-radius: 20px;
+            transition: 0.2s;
+            font-weight: 600;
+        }
+
+        .year-selector button:hover {
+            background: #d0d9e6;
+        }
+
+        .year-selector .year {
+            font-weight: 700;
+            min-width: 60px;
+            text-align: center;
+            font-size: 18px;
+        }
+
+        .btn-reset {
+            background: #fee2e2;
+            border: none;
+            padding: 6px 16px;
+            border-radius: 30px;
+            font-size: 12px;
+            font-weight: 600;
+            color: #b91c1c;
+            cursor: pointer;
+        }
+
+        /* Tarjetas de resumen */
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 16px;
+            margin-bottom: 28px;
+        }
+
+        .card {
+            background: #f8faff;
+            padding: 16px 20px;
+            border-radius: 16px;
+            border: 1px solid #e9edf4;
+        }
+
+        .card .label {
+            font-size: 13px;
+            color: #6f7d95;
+            font-weight: 500;
+        }
+
+        .card .value {
+            font-size: 26px;
+            font-weight: 700;
+            margin-top: 4px;
+        }
+
+        .card .value.green {
+            color: #0ca678;
+        }
+
+        .card .value.red {
+            color: #e03131;
+        }
+
+        .card .value.blue {
+            color: #2a7de1;
+        }
+
+        /* Grid - Tabla */
+        .table-wrapper {
+            overflow-x: auto;
+            border-radius: 16px;
+            border: 1px solid #e9edf4;
+            background: white;
+            margin-bottom: 30px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 14px;
+            min-width: 1000px;
+        }
+
+        th {
+            background: #f8faff;
+            color: #1e293b;
+            font-weight: 600;
+            padding: 12px 4px;
+            border-bottom: 2px solid #e9edf4;
+            text-align: right;
+        }
+
+        th:first-child {
+            text-align: left;
+            padding-left: 16px;
+            min-width: 180px;
+        }
+
+        td {
+            padding: 6px 4px;
+            border-bottom: 1px solid #f0f2f5;
+            text-align: right;
+            vertical-align: middle;
+        }
+
+        td:first-child {
+            text-align: left;
+            padding-left: 16px;
+            font-weight: 500;
+        }
+
+        .group-header {
+            background: #f1f4f9;
+            font-weight: 700;
+            color: #0b1e33;
+        }
+
+        .group-header td {
+            padding: 8px 16px;
+            border-bottom: 2px solid #dce2ec;
+        }
+
+        .group-header td:first-child {
+            font-size: 13px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: #475569;
+        }
+
+        .cell-income {
+            background: #f0fdf4;
+        }
+
+        .cell-expense {
+            background: #fef2f2;
+        }
+
+        .cell-asset {
+            background: #eff6ff;
+        }
+
+        .cell-debt {
+            background: #fff7ed;
+        }
+
+        .cell-total {
+            background: #f8fafc;
+            font-weight: 700;
+            border-top: 2px solid #cbd5e1;
+        }
+
+        .cell-total td {
+            padding: 8px 4px;
+        }
+
+        .editable-cell {
+            display: inline-block;
+            min-width: 70px;
+            padding: 4px 6px;
+            border-radius: 4px;
+            cursor: text;
+            transition: 0.1s;
+            text-align: right;
+            font-weight: 500;
+        }
+
+        .editable-cell:hover {
+            background: rgba(42, 125, 225, 0.15);
+            box-shadow: inset 0 0 0 2px #2a7de1;
+        }
+
+        .editable-cell:focus {
+            outline: 2px solid #2a7de1;
+            background: white;
+            box-shadow: 0 0 0 4px rgba(42, 125, 225, 0.2);
+        }
+
+        .patrimonio-row {
+            background: #e6f0fa;
+            font-weight: 700;
+            border-top: 3px solid #2a7de1;
+        }
+
+        .patrimonio-row td {
+            padding: 10px 4px;
+        }
+
+        .patrimonio-row .value-pos {
+            color: #0ca678;
+        }
+
+        .patrimonio-row .value-neg {
+            color: #e03131;
+        }
+
+        /* Sección de gráficos */
+        .charts-section {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 24px;
+            margin-top: 10px;
+        }
+
+        .chart-card {
+            background: #f8faff;
+            border-radius: 16px;
+            border: 1px solid #e9edf4;
+            padding: 20px;
+        }
+
+        .chart-card h3 {
+            font-size: 16px;
+            color: #1e293b;
+            margin-bottom: 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .chart-card h3 select {
+            padding: 4px 12px;
+            border-radius: 20px;
+            border: 1px solid #d0d9e6;
+            background: white;
+            font-weight: 500;
+            font-size: 14px;
+            cursor: pointer;
+        }
+
+        .chart-container {
+            position: relative;
+            height: 220px;
+            max-width: 100%;
+        }
+
+        .footer-tip {
+            margin-top: 16px;
+            font-size: 13px;
+            color: #64748b;
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+            align-items: center;
+            border-top: 1px solid #e9edf4;
+            padding-top: 16px;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 2px 10px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        .badge-green {
+            background: #f0fdf4;
+            color: #166534;
+        }
+
+        .badge-red {
+            background: #fef2f2;
+            color: #991b1b;
+        }
+
+        .badge-blue {
+            background: #eff6ff;
+            color: #1e40af;
+        }
+
+        .badge-orange {
+            background: #fff7ed;
+            color: #9a3412;
+        }
+
+        @media (max-width: 800px) {
+            .charts-section {
+                grid-template-columns: 1fr;
+            }
+
+            .cards {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="app" id="app">
+        <!-- HEADER -->
+        <div class="header">
+            <div class="logo">
+                <h1>📊 <span>Finanzas</span>Pro</h1>
+            </div>
+            <div style="display: flex; gap: 12px; align-items: center;">
+                <div class="year-selector">
+                    <button id="prevYear">‹</button>
+                    <span class="year" id="currentYearDisplay">2026</span>
+                    <button id="nextYear">›</button>
+                </div>
+                <button class="btn-reset" id="resetDataBtn">🔄 Resetear datos</button>
+            </div>
+        </div>
+
+        <!-- TARJETAS RESUMEN -->
+        <div class="cards" id="cardsContainer">
+            <div class="card">
+                <div class="label">💰 Total Ingresos</div>
+                <div class="value green" id="cardIngresos">$ 0</div>
+            </div>
+            <div class="card">
+                <div class="label">📉 Gastos + Deudas</div>
+                <div class="value red" id="cardGastosDeudas">$ 0</div>
+            </div>
+            <div class="card">
+                <div class="label">🏦 Ahorro Neto (Mes)</div>
+                <div class="value blue" id="cardAhorro">$ 0</div>
+            </div>
+            <div class="card">
+                <div class="label">📊 Patrimonio</div>
+                <div class="value blue" id="cardPatrimonio">$ 0</div>
+            </div>
+        </div>
+
+        <!-- TABLA EDITABLE -->
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Categoría / Mes</th>
+                        <th>Ene</th>
+                        <th>Feb</th>
+                        <th>Mar</th>
+                        <th>Abr</th>
+                        <th>May</th>
+                        <th>Jun</th>
+                        <th>Jul</th>
+                        <th>Ago</th>
+                        <th>Sep</th>
+                        <th>Oct</th>
+                        <th>Nov</th>
+                        <th>Dic</th>
+                    </tr>
+                </thead>
+                <tbody id="tableBody">
+                    <!-- Rellenado por JS -->
+                </tbody>
+            </table>
+        </div>
+
+        <!-- GRÁFICOS -->
+        <div class="charts-section">
+            <!-- Gráfico de barras: Ahorro Neto -->
+            <div class="chart-card">
+                <h3>📈 Evolución del Ahorro Neto <span style="font-weight:400; font-size:13px; color:#6f7d95;">(Ingresos
+                        - Gastos - Deudas)</span></h3>
+                <div class="chart-container">
+                    <canvas id="barChart"></canvas>
+                </div>
+            </div>
+            <!-- Gráfico de torta: Distribución de Gastos -->
+            <div class="chart-card">
+                <h3>
+                    🥧 Distribución de Gastos
+                    <select id="monthSelector">
+                        <option value="1">Enero</option>
+                        <option value="2">Febrero</option>
+                        <option value="3">Marzo</option>
+                        <option value="4">Abril</option>
+                        <option value="5">Mayo</option>
+                        <option value="6">Junio</option>
+                        <option value="7">Julio</option>
+                        <option value="8">Agosto</option>
+                        <option value="9">Septiembre</option>
+                        <option value="10">Octubre</option>
+                        <option value="11">Noviembre</option>
+                        <option value="12">Diciembre</option>
+                    </select>
+                </h3>
+                <div class="chart-container">
+                    <canvas id="pieChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- PIE DE PÁGINA -->
+        <div class="footer-tip">
+            <span>✏️ <strong>Haz clic</strong> en cualquier celda de color para editarla. Los gráficos se actualizan al
+                instante.</span>
+            <span><span class="badge badge-green">Ingresos</span> <span class="badge badge-red">Gastos</span> <span
+                    class="badge badge-orange">Deudas</span> <span class="badge badge-blue">Activos</span></span>
+            <span style="margin-left: auto; color: #94a3b8;">💾 Datos guardados en tu navegador</span>
+        </div>
+    </div>
+
+    <script>
+        // ================================================================
+        // 1. CATÁLOGO DE CATEGORÍAS (idéntico al modelo SQL)
+        // ================================================================
+        const CATEGORIAS = [
+            { id: 1, grupo: 'Ingresos', nombre: 'Salario', orden: 10 },
+            { id: 2, grupo: 'Ingresos', nombre: 'Bonos', orden: 20 },
+            { id: 3, grupo: 'Ingresos', nombre: 'Otros Ingresos', orden: 30 },
+            { id: 4, grupo: 'Gastos Fijos', nombre: 'Arriendo', orden: 100 },
+            { id: 5, grupo: 'Gastos Fijos', nombre: 'Verduras', orden: 110 },
+            { id: 6, grupo: 'Gastos Fijos', nombre: 'Wom', orden: 120 },
+            { id: 7, grupo: 'Gastos Fijos', nombre: 'Internet + TV', orden: 130 },
+            { id: 8, grupo: 'Gastos Fijos', nombre: 'Celia Internet', orden: 140 },
+            { id: 9, grupo: 'Gastos Fijos', nombre: 'Energía', orden: 150 },
+            { id: 10, grupo: 'Gastos Fijos', nombre: 'Agua', orden: 160 },
+            { id: 11, grupo: 'Gastos Fijos', nombre: 'Gas', orden: 170 },
+            { id: 12, grupo: 'Gastos Fijos', nombre: 'Otros Gastos', orden: 180 },
+            { id: 13, grupo: 'Gastos Fijos', nombre: 'Subs', orden: 190 },
+            { id: 14, grupo: 'Deudas', nombre: 'Rappi (deuda)', orden: 200 },
+            { id: 15, grupo: 'Deudas', nombre: 'Bancolombia (deuda)', orden: 210 },
+            { id: 16, grupo: 'Deudas', nombre: 'Nu (deuda)', orden: 220 },
+            { id: 17, grupo: 'Deudas', nombre: 'Addi (deuda)', orden: 230 },
+            { id: 18, grupo: 'Deudas', nombre: 'Otros (deuda)', orden: 240 },
+            { id: 19, grupo: 'Deudas', nombre: 'Pendiente mes', orden: 250 },
+            { id: 20, grupo: 'Activos', nombre: 'Uala', orden: 300 },
+            { id: 21, grupo: 'Activos', nombre: 'Nu (efectivo)', orden: 310 },
+            { id: 22, grupo: 'Activos', nombre: 'Efectivo físico', orden: 320 },
+            { id: 23, grupo: 'Activos', nombre: 'Cootraipi', orden: 330 },
+            { id: 24, grupo: 'Activos', nombre: 'Otros Activos', orden: 340 },
+            { id: 25, grupo: 'Activos', nombre: 'Rappi (efectivo)', orden: 350 },
+            { id: 26, grupo: 'Activos', nombre: 'Préstamos (recibidos)', orden: 360 },
+        ];
+
+        const MESES = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
+        const NOMBRES_MES = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'];
+
+        // ================================================================
+        // 2. ESTADO Y DATOS POR DEFECTO (mismos que antes)
+        // ================================================================
+        let currentYear = 2026;
+        let entries = [];
+
+        function getDefaultEntries() {
+            return [
+                // Ingresos
+                { year: 2026, month: 1, categoryId: 1, amount: 4612989 }, { year: 2026, month: 2, categoryId: 1, amount: 4612989 }, { year: 2026, month: 3, categoryId: 1, amount: 4612989 }, { year: 2026, month: 4, categoryId: 1, amount: 6412989 }, { year: 2026, month: 5, categoryId: 1, amount: 4612989 }, { year: 2026, month: 6, categoryId: 1, amount: 4612989 }, { year: 2026, month: 7, categoryId: 1, amount: 4612989 }, { year: 2026, month: 8, categoryId: 1, amount: 4612989 }, { year: 2026, month: 9, categoryId: 1, amount: 4612989 }, { year: 2026, month: 10, categoryId: 1, amount: 4612989 }, { year: 2026, month: 11, categoryId: 1, amount: 4612989 }, { year: 2026, month: 12, categoryId: 1, amount: 4612989 },
+                { year: 2026, month: 2, categoryId: 2, amount: 2967000 }, { year: 2026, month: 4, categoryId: 2, amount: 3000000 },
+                { year: 2026, month: 1, categoryId: 3, amount: 350000 }, { year: 2026, month: 2, categoryId: 3, amount: 500000 }, { year: 2026, month: 3, categoryId: 3, amount: 100000 }, { year: 2026, month: 4, categoryId: 3, amount: 1300000 },
+                // Gastos Fijos (Arriendo, Verduras, Wom, Internet, etc)
+                { year: 2026, month: 1, categoryId: 4, amount: 460000 }, { year: 2026, month: 2, categoryId: 4, amount: 460000 }, { year: 2026, month: 3, categoryId: 4, amount: 550000 }, { year: 2026, month: 4, categoryId: 4, amount: 550000 }, { year: 2026, month: 5, categoryId: 4, amount: 550500 }, { year: 2026, month: 6, categoryId: 4, amount: 550000 }, { year: 2026, month: 7, categoryId: 4, amount: 550500 }, { year: 2026, month: 8, categoryId: 4, amount: 550000 }, { year: 2026, month: 9, categoryId: 4, amount: 550000 }, { year: 2026, month: 10, categoryId: 4, amount: 550500 },
+                { year: 2026, month: 1, categoryId: 5, amount: 250000 }, { year: 2026, month: 2, categoryId: 5, amount: 250000 }, { year: 2026, month: 3, categoryId: 5, amount: 250000 }, { year: 2026, month: 4, categoryId: 5, amount: 250500 }, { year: 2026, month: 5, categoryId: 5, amount: 250000 }, { year: 2026, month: 6, categoryId: 5, amount: 250500 }, { year: 2026, month: 7, categoryId: 5, amount: 250000 }, { year: 2026, month: 8, categoryId: 5, amount: 250000 }, { year: 2026, month: 9, categoryId: 5, amount: 250000 }, { year: 2026, month: 10, categoryId: 5, amount: 250500 },
+                { year: 2026, month: 1, categoryId: 6, amount: 110000 }, { year: 2026, month: 2, categoryId: 6, amount: 110000 }, { year: 2026, month: 3, categoryId: 6, amount: 167000 }, { year: 2026, month: 4, categoryId: 6, amount: 167000 }, { year: 2026, month: 5, categoryId: 6, amount: 167500 }, { year: 2026, month: 6, categoryId: 6, amount: 167000 }, { year: 2026, month: 7, categoryId: 6, amount: 167500 }, { year: 2026, month: 8, categoryId: 6, amount: 167000 }, { year: 2026, month: 9, categoryId: 6, amount: 167000 }, { year: 2026, month: 10, categoryId: 6, amount: 167500 },
+                { year: 2026, month: 1, categoryId: 7, amount: 70000 }, { year: 2026, month: 2, categoryId: 7, amount: 75000 }, { year: 2026, month: 3, categoryId: 7, amount: 75000 }, { year: 2026, month: 4, categoryId: 7, amount: 75500 }, { year: 2026, month: 5, categoryId: 7, amount: 75000 }, { year: 2026, month: 6, categoryId: 7, amount: 75500 }, { year: 2026, month: 7, categoryId: 7, amount: 75000 }, { year: 2026, month: 8, categoryId: 7, amount: 75000 }, { year: 2026, month: 9, categoryId: 7, amount: 75500 }, { year: 2026, month: 10, categoryId: 7, amount: 75500 },
+                { year: 2026, month: 1, categoryId: 8, amount: 55900 }, { year: 2026, month: 2, categoryId: 8, amount: 55900 }, { year: 2026, month: 3, categoryId: 8, amount: 41593 }, { year: 2026, month: 4, categoryId: 8, amount: 59900 }, { year: 2026, month: 5, categoryId: 8, amount: 59900 }, { year: 2026, month: 6, categoryId: 8, amount: 59500 }, { year: 2026, month: 7, categoryId: 8, amount: 59900 }, { year: 2026, month: 8, categoryId: 8, amount: 59900 }, { year: 2026, month: 9, categoryId: 8, amount: 59900 }, { year: 2026, month: 10, categoryId: 8, amount: 59900 },
+                { year: 2026, month: 1, categoryId: 9, amount: 49500 }, { year: 2026, month: 2, categoryId: 9, amount: 60000 }, { year: 2026, month: 3, categoryId: 9, amount: 54600 }, { year: 2026, month: 4, categoryId: 9, amount: 60000 }, { year: 2026, month: 5, categoryId: 9, amount: 60000 }, { year: 2026, month: 6, categoryId: 9, amount: 54000 },
+                { year: 2026, month: 1, categoryId: 10, amount: 30900 }, { year: 2026, month: 2, categoryId: 10, amount: 40000 }, { year: 2026, month: 3, categoryId: 10, amount: 40000 }, { year: 2026, month: 4, categoryId: 10, amount: 30250 }, { year: 2026, month: 5, categoryId: 10, amount: 30250 }, { year: 2026, month: 12, categoryId: 10, amount: 50000 },
+                { year: 2026, month: 1, categoryId: 11, amount: 10540 }, { year: 2026, month: 2, categoryId: 11, amount: 10000 }, { year: 2026, month: 3, categoryId: 11, amount: 10000 }, { year: 2026, month: 4, categoryId: 11, amount: 10000 }, { year: 2026, month: 5, categoryId: 11, amount: 10500 }, { year: 2026, month: 12, categoryId: 11, amount: 60000 },
+                { year: 2026, month: 1, categoryId: 12, amount: 75000 }, { year: 2026, month: 2, categoryId: 12, amount: 75000 }, { year: 2026, month: 3, categoryId: 12, amount: 45000 }, { year: 2026, month: 4, categoryId: 12, amount: 45000 }, { year: 2026, month: 5, categoryId: 12, amount: 45500 }, { year: 2026, month: 12, categoryId: 12, amount: 70000 },
+                { year: 2026, month: 1, categoryId: 13, amount: 60000 }, { year: 2026, month: 2, categoryId: 13, amount: 60000 }, { year: 2026, month: 3, categoryId: 13, amount: 60000 }, { year: 2026, month: 4, categoryId: 13, amount: 60500 }, { year: 2026, month: 5, categoryId: 13, amount: 60500 }, { year: 2026, month: 12, categoryId: 13, amount: 80000 },
+                // Deudas
+                { year: 2026, month: 1, categoryId: 14, amount: 40312 }, { year: 2026, month: 6, categoryId: 14, amount: 40000 }, { year: 2026, month: 12, categoryId: 14, amount: 400000 },
+                { year: 2026, month: 1, categoryId: 15, amount: 203000 }, { year: 2026, month: 2, categoryId: 15, amount: 203000 }, { year: 2026, month: 3, categoryId: 15, amount: 203000 }, { year: 2026, month: 6, categoryId: 15, amount: 406000 }, { year: 2026, month: 7, categoryId: 15, amount: 406000 }, { year: 2026, month: 8, categoryId: 15, amount: 406000 }, { year: 2026, month: 9, categoryId: 15, amount: 406100 }, { year: 2026, month: 10, categoryId: 15, amount: 406000 }, { year: 2026, month: 12, categoryId: 15, amount: 406100 },
+                { year: 2026, month: 1, categoryId: 16, amount: 650176 }, { year: 2026, month: 2, categoryId: 16, amount: 1635029 }, { year: 2026, month: 3, categoryId: 16, amount: 1590000 }, { year: 2026, month: 4, categoryId: 16, amount: 1450169 }, { year: 2026, month: 5, categoryId: 16, amount: 1095502 }, { year: 2026, month: 6, categoryId: 16, amount: 1262622 }, { year: 2026, month: 7, categoryId: 16, amount: 1217419 }, { year: 2026, month: 8, categoryId: 16, amount: 1217419 }, { year: 2026, month: 9, categoryId: 16, amount: 1217419 }, { year: 2026, month: 10, categoryId: 16, amount: 1217419 }, { year: 2026, month: 11, categoryId: 16, amount: 1217419 },
+                { year: 2026, month: 6, categoryId: 17, amount: 400000 }, { year: 2026, month: 11, categoryId: 17, amount: 500000 },
+                { year: 2026, month: 1, categoryId: 18, amount: 630000 }, { year: 2026, month: 2, categoryId: 18, amount: 300000 }, { year: 2026, month: 6, categoryId: 18, amount: 487000 }, { year: 2026, month: 7, categoryId: 18, amount: 487000 }, { year: 2026, month: 8, categoryId: 18, amount: 487000 }, { year: 2026, month: 9, categoryId: 18, amount: 487000 }, { year: 2026, month: 10, categoryId: 18, amount: 487000 },
+                { year: 2026, month: 1, categoryId: 19, amount: 1964488 }, { year: 2026, month: 2, categoryId: 19, amount: 2138829 }, { year: 2026, month: 3, categoryId: 19, amount: 1793000 }, { year: 2026, month: 4, categoryId: 19, amount: 1661169 }, { year: 2026, month: 5, categoryId: 19, amount: 1501502 }, { year: 2026, month: 6, categoryId: 19, amount: 2155622 }, { year: 2026, month: 7, categoryId: 19, amount: 2110419 }, { year: 2026, month: 8, categoryId: 19, amount: 2110419 }, { year: 2026, month: 9, categoryId: 19, amount: 2110419 }, { year: 2026, month: 10, categoryId: 19, amount: 210419 }, { year: 2026, month: 11, categoryId: 19, amount: 2110419 },
+                // Activos
+                { year: 2026, month: 1, categoryId: 20, amount: 10138960 }, { year: 2026, month: 2, categoryId: 20, amount: 10136891 }, { year: 2026, month: 3, categoryId: 20, amount: 10154843 }, { year: 2026, month: 4, categoryId: 20, amount: 10184893 }, { year: 2026, month: 5, categoryId: 20, amount: 4405595 }, { year: 2026, month: 6, categoryId: 20, amount: 3732000 }, { year: 2026, month: 7, categoryId: 20, amount: 3667289 }, { year: 2026, month: 8, categoryId: 20, amount: 3667289 }, { year: 2026, month: 9, categoryId: 20, amount: 3667289 }, { year: 2026, month: 10, categoryId: 20, amount: 4667289 }, { year: 2026, month: 11, categoryId: 20, amount: 3667289 }, { year: 2026, month: 12, categoryId: 20, amount: 3667290 },
+                { year: 2026, month: 1, categoryId: 21, amount: 8423262 }, { year: 2026, month: 2, categoryId: 21, amount: 7819040 }, { year: 2026, month: 3, categoryId: 21, amount: 7858609 }, { year: 2026, month: 4, categoryId: 21, amount: 7920000 }, { year: 2026, month: 5, categoryId: 21, amount: 2032116 }, { year: 2026, month: 6, categoryId: 21, amount: 456293 }, { year: 2026, month: 7, categoryId: 21, amount: 220000 }, { year: 2026, month: 8, categoryId: 21, amount: 220000 }, { year: 2026, month: 9, categoryId: 21, amount: 220000 }, { year: 2026, month: 10, categoryId: 21, amount: 220000 }, { year: 2026, month: 11, categoryId: 21, amount: 220000 }, { year: 2026, month: 12, categoryId: 21, amount: 220000 },
+                { year: 2026, month: 1, categoryId: 22, amount: 1900000 }, { year: 2026, month: 2, categoryId: 22, amount: 1900000 }, { year: 2026, month: 3, categoryId: 22, amount: 1900000 }, { year: 2026, month: 4, categoryId: 22, amount: 2000000 }, { year: 2026, month: 5, categoryId: 22, amount: 1000000 }, { year: 2026, month: 6, categoryId: 22, amount: 1400000 }, { year: 2026, month: 7, categoryId: 22, amount: 3000000 }, { year: 2026, month: 8, categoryId: 22, amount: 3000000 }, { year: 2026, month: 9, categoryId: 22, amount: 3000000 }, { year: 2026, month: 10, categoryId: 22, amount: 3000000 }, { year: 2026, month: 11, categoryId: 22, amount: 3000000 }, { year: 2026, month: 12, categoryId: 22, amount: 3001000 },
+                { year: 2026, month: 1, categoryId: 23, amount: 500000 }, { year: 2026, month: 2, categoryId: 23, amount: 500000 }, { year: 2026, month: 3, categoryId: 23, amount: 500000 }, { year: 2026, month: 4, categoryId: 23, amount: 500500 }, { year: 2026, month: 5, categoryId: 23, amount: 500000 }, { year: 2026, month: 6, categoryId: 23, amount: 500000 }, { year: 2026, month: 7, categoryId: 23, amount: 5000000 }, { year: 2026, month: 8, categoryId: 23, amount: 500000 }, { year: 2026, month: 9, categoryId: 23, amount: 500000 }, { year: 2026, month: 10, categoryId: 23, amount: 500000 }, { year: 2026, month: 11, categoryId: 23, amount: 500500 }, { year: 2026, month: 12, categoryId: 23, amount: 500000 },
+                { year: 2026, month: 1, categoryId: 24, amount: 1170000 }, { year: 2026, month: 2, categoryId: 24, amount: 1520000 }, { year: 2026, month: 3, categoryId: 24, amount: 2886967 }, { year: 2026, month: 4, categoryId: 24, amount: 3000000 }, { year: 2026, month: 5, categoryId: 24, amount: 3000000 }, { year: 2026, month: 6, categoryId: 24, amount: 3105940 }, { year: 2026, month: 7, categoryId: 24, amount: 3130000 }, { year: 2026, month: 8, categoryId: 24, amount: 3130000 }, { year: 2026, month: 9, categoryId: 24, amount: 3130000 }, { year: 2026, month: 10, categoryId: 24, amount: 4130000 }, { year: 2026, month: 11, categoryId: 24, amount: 3130000 }, { year: 2026, month: 12, categoryId: 24, amount: 3130001 },
+                { year: 2026, month: 1, categoryId: 25, amount: 2000000 }, { year: 2026, month: 2, categoryId: 25, amount: 2035886 }, { year: 2026, month: 3, categoryId: 25, amount: 2045886 }, { year: 2026, month: 4, categoryId: 25, amount: 2064079 }, { year: 2026, month: 5, categoryId: 25, amount: 2064079 }, { year: 2026, month: 6, categoryId: 25, amount: 2094000 }, { year: 2026, month: 7, categoryId: 25, amount: 2108880 }, { year: 2026, month: 8, categoryId: 25, amount: 2108880 }, { year: 2026, month: 9, categoryId: 25, amount: 2108880 }, { year: 2026, month: 10, categoryId: 25, amount: 3108880 }, { year: 2026, month: 11, categoryId: 25, amount: 2108880 }, { year: 2026, month: 12, categoryId: 25, amount: 2108881 },
+                { year: 2026, month: 1, categoryId: 26, amount: 1000000 }, { year: 2026, month: 2, categoryId: 26, amount: 1000000 }, { year: 2026, month: 3, categoryId: 26, amount: 1000000 }, { year: 2026, month: 4, categoryId: 26, amount: 1000000 },
+            ];
+        }
+
+        // ================================================================
+        // 3. PERSISTENCIA (localStorage - puedes cambiar a API)
+        // ================================================================
+        function loadEntries() {
+            const stored = localStorage.getItem('finanzas_entries');
+            if (stored) {
+                try { entries = JSON.parse(stored); } catch (e) { }
+            }
+            if (!entries || entries.length === 0) {
+                entries = getDefaultEntries();
+                localStorage.setItem('finanzas_entries', JSON.stringify(entries));
+            }
+            // Filtrar solo el año actual para el render, pero mantenemos todo en memoria
+        }
+
+        function saveEntries() {
+            localStorage.setItem('finanzas_entries', JSON.stringify(entries));
+        }
+
+        // ================================================================
+        // 4. LÓGICA DE NEGOCIO
+        // ================================================================
+        function getVal(catId, month) {
+            const found = entries.find(e => e.year === currentYear && e.month === month && e.categoryId === catId);
+            return found ? found.amount : 0;
+        }
+
+        function setVal(catId, month, amount) {
+            const parsed = parseFloat(String(amount).replace(/\./g, '').replace(/,/g, '.')) || 0;
+            const existing = entries.find(e => e.year === currentYear && e.month === month && e.categoryId === catId);
+            if (existing) {
+                if (parsed === 0) {
+                    const idx = entries.indexOf(existing);
+                    entries.splice(idx, 1);
+                } else {
+                    existing.amount = parsed;
+                }
+            } else if (parsed !== 0) {
+                entries.push({ year: currentYear, month, categoryId: catId, amount: parsed });
+            }
+            saveEntries();
+            renderAll();
+        }
+
+        function getTotalesPorMes(month) {
+            let ingresos = 0, gastos = 0, deudas = 0, activos = 0;
+            const idsIngresos = CATEGORIAS.filter(c => c.grupo === 'Ingresos').map(c => c.id);
+            const idsGastos = CATEGORIAS.filter(c => c.grupo === 'Gastos Fijos').map(c => c.id);
+            const idsDeudas = CATEGORIAS.filter(c => c.grupo === 'Deudas').map(c => c.id);
+            const idsActivos = CATEGORIAS.filter(c => c.grupo === 'Activos').map(c => c.id);
+
+            entries.forEach(e => {
+                if (e.year === currentYear && e.month === month) {
+                    if (idsIngresos.includes(e.categoryId)) ingresos += e.amount;
+                    else if (idsGastos.includes(e.categoryId)) gastos += e.amount;
+                    else if (idsDeudas.includes(e.categoryId)) deudas += e.amount;
+                    else if (idsActivos.includes(e.categoryId)) activos += e.amount;
+                }
+            });
+            return { ingresos, gastos, deudas, activos };
+        }
+
+        function getAhorroNeto(month) {
+            const t = getTotalesPorMes(month);
+            return t.ingresos - (t.gastos + t.deudas);
+        }
+
+        function getPatrimonio(month) {
+            const t = getTotalesPorMes(month);
+            return t.activos - t.deudas;
+        }
+
+        // ================================================================
+        // 5. GRÁFICOS (Chart.js)
+        // ================================================================
+        let barChartInstance = null;
+        let pieChartInstance = null;
+
+        function renderCharts() {
+            const ctxBar = document.getElementById('barChart').getContext('2d');
+            const ctxPie = document.getElementById('pieChart').getContext('2d');
+
+            // ---- Barras: Ahorro Neto por mes ----
+            const ahorros = MESES.map(m => getAhorroNeto(m));
+            const colores = ahorros.map(v => v >= 0 ? '#2a7de1' : '#e03131');
+
+            if (barChartInstance) barChartInstance.destroy();
+            barChartInstance = new Chart(ctxBar, {
+                type: 'bar',
+                data: {
+                    labels: NOMBRES_MES,
+                    datasets: [{
+                        label: 'Ahorro Neto',
+                        data: ahorros,
+                        backgroundColor: colores,
+                        borderColor: colores.map(c => c),
+                        borderWidth: 1,
+                        borderRadius: 4,
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            callbacks: {
+                                label: (ctx) => {
+                                    let val = ctx.raw;
+                                    return '$ ' + Math.round(val).toLocaleString('es-CO');
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: { callback: (val) => '$' + Math.round(val).toLocaleString('es-CO') }
+                        }
+                    }
+                }
+            });
+
+            // ---- Torta: Distribución de Gastos (mes seleccionado) ----
+            const mesSeleccionado = parseInt(document.getElementById('monthSelector').value);
+            const gastosPorCategoria = {};
+            const idsGastos = CATEGORIAS.filter(c => c.grupo === 'Gastos Fijos').map(c => c.id);
+            idsGastos.forEach(id => {
+                const cat = CATEGORIAS.find(c => c.id === id);
+                const monto = getVal(id, mesSeleccionado);
+                if (monto > 0) {
+                    gastosPorCategoria[cat.nombre] = (gastosPorCategoria[cat.nombre] || 0) + monto;
+                }
+            });
+
+            const labels = Object.keys(gastosPorCategoria);
+            const data = Object.values(gastosPorCategoria);
+            const colors = ['#e03131', '#f59f00', '#2a7de1', '#0ca678', '#845ef7', '#e67700', '#c92a2a', '#1864ab', '#2b8a3e', '#d6336c', '#7048e8', '#e8590c'];
+
+            if (pieChartInstance) pieChartInstance.destroy();
+            if (data.length === 0) {
+                // Si no hay gastos, mostrar mensaje
+                pieChartInstance = new Chart(ctxPie, {
+                    type: 'doughnut',
+                    data: {
+                        labels: ['Sin gastos'],
+                        datasets: [{ data: [1], backgroundColor: ['#e9edf4'] }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: { legend: { position: 'bottom' } }
+                    }
+                });
+                return;
+            }
+
+            pieChartInstance = new Chart(ctxPie, {
+                type: 'doughnut',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        data: data,
+                        backgroundColor: colors.slice(0, data.length),
+                        borderColor: 'white',
+                        borderWidth: 2,
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { position: 'bottom', labels: { font: { size: 11 } } },
+                        tooltip: {
+                            callbacks: {
+                                label: (ctx) => {
+                                    let total = ctx.dataset.data.reduce((a, b) => a + b, 0);
+                                    let pct = ((ctx.raw / total) * 100).toFixed(1);
+                                    return '$ ' + Math.round(ctx.raw).toLocaleString('es-CO') + ` (${pct}%)`;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // ================================================================
+        // 6. RENDERIZADO DE TABLA Y TARJETAS
+        // ================================================================
+        function formatCOP(val) {
+            if (val === 0) return '$ 0';
+            return '$ ' + Math.round(val).toLocaleString('es-CO');
+        }
+
+        function renderTable() {
+            const tbody = document.getElementById('tableBody');
+            const grupos = ['Ingresos', 'Gastos Fijos', 'Deudas', 'Activos'];
+            let html = '';
+
+            grupos.forEach(grupo => {
+                const cats = CATEGORIAS.filter(c => c.grupo === grupo).sort((a, b) => a.orden - b.orden);
+                if (cats.length === 0) return;
+
+                const icon = grupo === 'Ingresos' ? '💵' : grupo === 'Gastos Fijos' ? '🏠' : grupo === 'Deudas' ? '💳' : '🏦';
+                html += `<tr class="group-header"><td colspan="13">${icon} ${grupo.toUpperCase()}</td></tr>`;
+
+                cats.forEach(cat => {
+                    const cellClass = grupo === 'Ingresos' ? 'cell-income' : grupo === 'Gastos Fijos' ? 'cell-expense' : grupo === 'Deudas' ? 'cell-debt' : 'cell-asset';
+                    html += `<tr><td>${cat.nombre}</td>`;
+                    MESES.forEach(mes => {
+                        const val = getVal(cat.id, mes);
+                        const displayVal = val === 0 ? '' : Math.round(val).toLocaleString('es-CO');
+                        html += `<td class="${cellClass}">
+                        <span class="editable-cell" 
+                              contenteditable="true" 
+                              data-catid="${cat.id}" 
+                              data-mes="${mes}">${displayVal}</span>
+                    </td>`;
+                    });
+                    html += `</tr>`;
+                });
+
+                // Total del grupo
+                html += `<tr class="cell-total"><td><strong>Total ${grupo}</strong></td>`;
+                MESES.forEach(mes => {
+                    const totals = getTotalesPorMes(mes);
+                    let total = 0;
+                    if (grupo === 'Ingresos') total = totals.ingresos;
+                    else if (grupo === 'Gastos Fijos') total = totals.gastos;
+                    else if (grupo === 'Deudas') total = totals.deudas;
+                    else if (grupo === 'Activos') total = totals.activos;
+                    const color = grupo === 'Ingresos' ? '#0ca678' : grupo === 'Gastos Fijos' ? '#e03131' : grupo === 'Deudas' ? '#e8590c' : '#2a7de1';
+                    html += `<td style="color:${color};">${formatCOP(total)}</td>`;
+                });
+                html += `</tr>`;
+            });
+
+            // Patrimonio
+            html += `<tr class="patrimonio-row"><td style="font-size:15px;">📊 PATRIMONIO (Activos - Deudas)</td>`;
+            MESES.forEach(mes => {
+                const pat = getPatrimonio(mes);
+                const cls = pat >= 0 ? 'value-pos' : 'value-neg';
+                html += `<td class="${cls}">${formatCOP(pat)}</td>`;
+            });
+            html += `</tr>`;
+
+            tbody.innerHTML = html;
+
+            // Eventos de edición
+            tbody.querySelectorAll('.editable-cell').forEach(span => {
+                span.addEventListener('blur', function () {
+                    const raw = this.innerText.trim().replace(/,/g, '').replace(/\./g, '');
+                    const num = parseFloat(raw);
+                    const catId = parseInt(this.dataset.catid);
+                    const mes = parseInt(this.dataset.mes);
+                    if (!isNaN(num) && num >= 0) {
+                        setVal(catId, mes, num);
+                    } else {
+                        const currentVal = getVal(catId, mes);
+                        this.innerText = currentVal === 0 ? '' : Math.round(currentVal).toLocaleString('es-CO');
+                    }
+                });
+                span.addEventListener('keydown', function (e) {
+                    if (e.key === 'Enter') { e.preventDefault(); this.blur(); }
+                });
+                span.addEventListener('focus', function () {
+                    const range = document.createRange();
+                    range.selectNodeContents(this);
+                    const sel = window.getSelection();
+                    sel?.removeAllRanges();
+                    sel?.addRange(range);
+                });
+            });
+        }
+
+        function updateCards() {
+            // Usamos el mes actual o el primero con datos
+            const today = new Date();
+            let targetMonth = today.getMonth() + 1;
+            let hasData = entries.some(e => e.year === currentYear && e.month === targetMonth);
+            if (!hasData) targetMonth = 1;
+
+            const totals = getTotalesPorMes(targetMonth);
+            const gastosDeudas = totals.gastos + totals.deudas;
+            const ahorro = totals.ingresos - gastosDeudas;
+            const patrimonio = totals.activos - totals.deudas;
+
+            document.getElementById('cardIngresos').innerText = formatCOP(totals.ingresos);
+            document.getElementById('cardGastosDeudas').innerText = formatCOP(gastosDeudas);
+            document.getElementById('cardAhorro').innerText = formatCOP(ahorro);
+            document.getElementById('cardPatrimonio').innerText = formatCOP(patrimonio);
+
+            const cardAhorro = document.getElementById('cardAhorro');
+            cardAhorro.style.color = ahorro < 0 ? '#e03131' : '#2a7de1';
+        }
+
+        function renderAll() {
+            renderTable();
+            updateCards();
+            renderCharts();
+        }
+
+        // ================================================================
+        // 7. CONTROLES
+        // ================================================================
+        document.getElementById('prevYear').addEventListener('click', () => {
+            currentYear--;
+            document.getElementById('currentYearDisplay').innerText = currentYear;
+            renderAll();
+        });
+        document.getElementById('nextYear').addEventListener('click', () => {
+            currentYear++;
+            document.getElementById('currentYearDisplay').innerText = currentYear;
+            renderAll();
+        });
+        document.getElementById('resetDataBtn').addEventListener('click', () => {
+            if (confirm('¿Restaurar datos de ejemplo? Se perderán tus cambios.')) {
+                entries = getDefaultEntries();
+                saveEntries();
+                renderAll();
+            }
+        });
+        document.getElementById('monthSelector').addEventListener('change', () => {
+            renderCharts(); // solo actualiza la torta
+        });
+
+        // ================================================================
+        // 8. INICIALIZAR
+        // ================================================================
+        loadEntries();
+        document.getElementById('currentYearDisplay').innerText = currentYear;
+        renderAll();
+    </script>
+</body>
+
+</html>

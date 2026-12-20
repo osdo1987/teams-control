@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import teamControlLogo from '../../assets/team-control-logo.png';
 import { statsService } from '../../services/statsService';
 import { IconUsers, IconBuilding, IconCreditCard, IconTrophy } from '../../components/Icons';
 
@@ -41,9 +42,12 @@ const SuperAdminDashboard = () => {
         <div style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
             {/* Header */}
             <div className="page-header">
-                <div>
-                    <h1>Panel Maestro</h1>
-                    <p>Club Manager Global Management System • {new Date().toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' })}</p>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+                    <img src={teamControlLogo} alt="Team Control" width="40" height="40" style={{ objectFit: 'contain' }} />
+                    <div>
+                        <h1>Panel Maestro</h1>
+                        <p>Club Manager Global Management System • {new Date().toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' })}</p>
+                    </div>
                 </div>
             </div>
 

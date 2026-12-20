@@ -5,6 +5,7 @@ import { userService } from '../../../services/userService';
 import { groupService } from '../../../services/groupService';
 import { authService } from '../../../services/authService';
 import clubService from '../../../services/clubService';
+import { api } from '../../../services/api';
 import { useToast } from '../../../contexts/ToastContext';
 import ConfirmModal from '../../../components/UI/ConfirmModal';
 import Modal from '../../../components/UI/Modal';
@@ -34,6 +35,8 @@ const AthleteList = () => {
   const [confirmPassword, setConfirmPassword] = useState('');
   const [passwordError, setPasswordError] = useState('');
   const [createClubId, setCreateClubId] = useState('');
+  const [inviteLink, setInviteLink] = useState('');
+  const [inviteLoading, setInviteLoading] = useState(false);
 
   // Edit modal
   const [isEditOpen, setIsEditOpen] = useState(false);
@@ -520,6 +523,16 @@ const AthleteList = () => {
           </div>
         </form>
       </Modal>
+
+      {inviteLink && (
+        <div style={{marginBottom:12,padding:12,border:'1px solid var(--border-soft)',borderRadius:10,background:'var(--bg-subtle)'}}>
+          <div style={{fontSize:12,color:'var(--text-muted)',marginBottom:6}}>Link de registro de atleta (compártelo por WhatsApp/correo):</div>
+          <div style={{display:'flex',gap:8}}>
+            <input className="form-input" value={inviteLink} readOnly />
+            <button className="btn-secondary" onClick={async ()=>{ await navigator.clipboard.writeText(inviteLink); showSuccess('Link copiado'); }}>Copiar</button>
+          </div>
+        </div>
+      )}
 
       {/* Modal Editar Atleta */}
       <Modal isOpen={isEditOpen} onClose={() => setIsEditOpen(false)} title={`Editar ${editingAthlete?.user?.first_name}`}>

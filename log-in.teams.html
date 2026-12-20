@@ -1,0 +1,768 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <link rel="icon" type="image/png" href="../src/assets/team-control-logo.png" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Team Control App · Club Manager</title>
+    <meta name="description"
+        content="Plataforma SaaS para gestionar atletas, pagos, asistencia y planes de entrenamiento en clubes.">
+
+    <!-- Tipografías de la marca -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&display=swap"
+        rel="stylesheet">
+
+    <style>
+        /* ---------- VARIABLES DE COLOR ---------- */
+        :root {
+            --azul-profundo: #164B70;
+            --azul-intermedio: #1B6A96;
+            --turquesa: #16A085;
+            --blanco-roto: #F7F9FB;
+            --texto-oscuro: #0F1923;
+            --texto-claro: #64748B;
+            --bg-ligero: #F4F7FB;
+            --blanco: #FFFFFF;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background-color: var(--blanco-roto);
+            color: var(--texto-oscuro);
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 24px;
+        }
+
+        /* ---------- TIPOGRAFÍA ---------- */
+        h1,
+        h2,
+        h3 {
+            font-family: 'DM Serif Display', Georgia, serif;
+            font-weight: 400;
+            letter-spacing: -0.02em;
+        }
+
+        .section-title {
+            font-size: 2.8rem;
+            line-height: 1.1;
+            margin-bottom: 16px;
+            text-align: center;
+        }
+
+        .section-subtitle {
+            font-size: 1.2rem;
+            font-weight: 400;
+            color: var(--texto-claro);
+            max-width: 640px;
+            margin: 0 auto 40px auto;
+            text-align: center;
+        }
+
+        .section-label {
+            font-weight: 600;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: var(--turquesa);
+            text-align: center;
+            display: block;
+            margin-bottom: 8px;
+        }
+
+        /* ---------- NAV ---------- */
+        header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            background: rgba(247, 249, 251, 0.92);
+            backdrop-filter: blur(10px);
+            border-bottom: 2px solid rgba(22, 75, 112, 0.08);
+            z-index: 1000;
+            padding: 12px 0;
+        }
+
+        .header-inner {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .logo-wrap {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            text-decoration: none;
+            color: var(--texto-oscuro);
+        }
+
+        .logo-wrap .icon {
+            background: var(--bg-ligero);
+            padding: 8px 10px;
+            border-radius: 12px;
+            font-size: 20px;
+            border: 2px solid var(--borde-claro);
+        }
+
+        .logo-wrap .brand {
+            font-family: 'DM Serif Display', serif;
+            font-size: 1.4rem;
+        }
+
+        nav {
+            display: flex;
+            align-items: center;
+            gap: 24px;
+        }
+
+        nav a {
+            font-weight: 500;
+            color: var(--azul-profundo);
+            text-decoration: none;
+            font-size: 0.95rem;
+            transition: color 0.2s;
+        }
+
+        nav a:hover {
+            color: var(--turquesa);
+        }
+
+        .btn-nav-cta {
+            background: var(--azul-profundo);
+            color: var(--blanco) !important;
+            padding: 8px 24px;
+            border-radius: 100px;
+            border: 2px solid var(--azul-profundo);
+            transition: background 0.2s;
+        }
+
+        .btn-nav-cta:hover {
+            background: var(--azul-intermedio) !important;
+            border-color: var(--azul-intermedio) !important;
+            color: var(--blanco) !important;
+        }
+
+        /* ---------- HERO (CON LOGIN) ---------- */
+        .hero {
+            padding: 130px 0 80px;
+            background: var(--blanco);
+            border-bottom: 2px solid rgba(22, 75, 112, 0.06);
+        }
+
+        .hero-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 60px;
+            align-items: center;
+        }
+
+        .hero-text h1 {
+            font-size: 3.8rem;
+            line-height: 1.05;
+            margin-bottom: 16px;
+            color: var(--texto-oscuro);
+        }
+
+        .hero-text h1 .highlight {
+            color: var(--turquesa);
+        }
+
+        .hero-text p {
+            font-size: 1.15rem;
+            color: var(--texto-claro);
+            max-width: 480px;
+            margin-bottom: 24px;
+        }
+
+        .hero-bullets {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-bottom: 32px;
+        }
+
+        .hero-bullets li {
+            list-style: none;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: var(--texto-oscuro);
+            font-weight: 500;
+        }
+
+        .hero-bullets li span {
+            background: var(--turquesa);
+            color: var(--blanco);
+            width: 22px;
+            height: 22px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            font-size: 12px;
+        }
+
+        .hero-buttons {
+            display: flex;
+            gap: 16px;
+        }
+
+        .btn-primary {
+            background: var(--turquesa);
+            color: var(--blanco);
+            padding: 14px 32px;
+            border-radius: 100px;
+            font-weight: 600;
+            text-decoration: none;
+            border: 2px solid var(--turquesa);
+            transition: background 0.2s;
+        }
+
+        .btn-primary:hover {
+            background: #128f75;
+            border-color: #128f75;
+        }
+
+        .btn-secondary {
+            background: transparent;
+            color: var(--azul-profundo);
+            padding: 14px 32px;
+            border-radius: 100px;
+            font-weight: 600;
+            text-decoration: none;
+            border: 2px solid var(--azul-profundo);
+            transition: background 0.2s, color 0.2s;
+        }
+
+        .btn-secondary:hover {
+            background: var(--azul-profundo);
+            color: var(--blanco);
+        }
+
+        /* ---------- PANEL DE LOGIN (Lado derecho del Hero) ---------- */
+        .login-card {
+            background: var(--blanco);
+            padding: 40px 32px;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(22, 75, 112, 0.10);
+            position: relative;
+            overflow: hidden;
+            border: 1px solid rgba(22, 75, 112, 0.05);
+            max-width: 400px;
+            margin: 0 auto;
+        }
+
+        .login-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 6px;
+            background: linear-gradient(90deg, var(--azul-profundo) 0%, var(--turquesa) 100%);
+        }
+
+        .login-card h3 {
+            font-family: 'DM Sans', sans-serif;
+            font-size: 1.3rem;
+            font-weight: 600;
+            margin-bottom: 4px;
+            text-align: center;
+        }
+
+        .login-card .login-sub {
+            color: var(--texto-claro);
+            font-size: 0.9rem;
+            text-align: center;
+            margin-bottom: 24px;
+        }
+
+        .form-group {
+            margin-bottom: 16px;
+        }
+
+        .form-group label {
+            display: block;
+            font-weight: 600;
+            font-size: 0.8rem;
+            color: var(--texto-oscuro);
+            margin-bottom: 6px;
+        }
+
+        .input-wrapper {
+            display: flex;
+            align-items: center;
+            background: var(--bg-ligero);
+            border: 2px solid transparent;
+            border-radius: 12px;
+            padding: 0 14px;
+            transition: border-color 0.2s, background 0.2s;
+        }
+
+        .input-wrapper:focus-within {
+            border-color: var(--turquesa);
+            background: var(--blanco);
+            box-shadow: 0 0 0 4px rgba(22, 160, 133, 0.08);
+        }
+
+        .input-wrapper .icon {
+            color: #94a3b8;
+            margin-right: 10px;
+            font-size: 1rem;
+        }
+
+        .input-wrapper input {
+            width: 100%;
+            padding: 14px 0;
+            border: none;
+            background: transparent;
+            font-family: 'DM Sans', sans-serif;
+            font-size: 0.95rem;
+            outline: none;
+            color: var(--texto-oscuro);
+        }
+
+        .input-wrapper .eye-icon {
+            cursor: pointer;
+            color: #94a3b8;
+        }
+
+        .btn-login {
+            width: 100%;
+            background: var(--turquesa);
+            color: var(--blanco);
+            padding: 14px;
+            border: none;
+            border-radius: 12px;
+            font-family: 'DM Sans', sans-serif;
+            font-weight: 600;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: background 0.2s, box-shadow 0.2s;
+            margin-top: 4px;
+        }
+
+        .btn-login:hover {
+            background: #128f75;
+            box-shadow: 0 6px 24px rgba(22, 160, 133, 0.3);
+        }
+
+        .demo-cta {
+            text-align: center;
+            margin-top: 14px;
+            font-size: 0.85rem;
+            color: var(--texto-claro);
+        }
+
+        .demo-cta a {
+            color: var(--azul-profundo);
+            font-weight: 600;
+            text-decoration: none;
+        }
+
+        /* ---------- SECCIÓN MÓDULOS ---------- */
+        .modulos {
+            background: var(--bg-ligero);
+            padding: 80px 0;
+        }
+
+        .modules-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 28px;
+        }
+
+        .module-card {
+            background: var(--blanco);
+            padding: 32px 24px;
+            border-radius: 16px;
+            border: 2px solid transparent;
+            transition: border-color 0.2s, transform 0.2s;
+        }
+
+        .module-card:hover {
+            border-color: var(--turquesa);
+            transform: translateY(-6px);
+        }
+
+        .module-card .icon {
+            font-size: 2.4rem;
+            display: block;
+            margin-bottom: 12px;
+        }
+
+        .module-card h3 {
+            font-family: 'DM Sans', sans-serif;
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: var(--texto-oscuro);
+        }
+
+        .module-card p {
+            color: var(--texto-claro);
+            font-size: 0.95rem;
+            line-height: 1.6;
+        }
+
+        .module-card ul {
+            list-style: none;
+            margin-top: 12px;
+        }
+
+        .module-card ul li {
+            font-size: 0.85rem;
+            color: var(--azul-profundo);
+            padding: 4px 0;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .module-card ul li::before {
+            content: '✓';
+            color: var(--turquesa);
+            font-weight: 700;
+        }
+
+        /* ---------- CTA FINAL ---------- */
+        .cta-bottom {
+            background: var(--azul-profundo);
+            padding: 80px 0;
+            text-align: center;
+        }
+
+        .cta-bottom h2 {
+            color: var(--blanco);
+            margin-bottom: 16px;
+            font-size: 3rem;
+        }
+
+        .cta-bottom p {
+            color: rgba(255, 255, 255, 0.8);
+            font-size: 1.15rem;
+            margin-bottom: 32px;
+        }
+
+        .cta-bottom .btn-primary {
+            background: var(--blanco);
+            color: var(--azul-profundo);
+            border-color: var(--blanco);
+        }
+
+        .cta-bottom .btn-primary:hover {
+            background: var(--bg-ligero);
+            border-color: var(--bg-ligero);
+        }
+
+        /* ---------- FOOTER ---------- */
+        footer {
+            background: var(--blanco);
+            padding: 40px 0 24px;
+            border-top: 2px solid rgba(22, 75, 112, 0.06);
+        }
+
+        .footer-grid {
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 24px;
+            margin-bottom: 24px;
+        }
+
+        .footer-brand p {
+            color: var(--texto-claro);
+            font-size: 0.9rem;
+        }
+
+        .footer-links {
+            display: flex;
+            gap: 32px;
+        }
+
+        .footer-links a {
+            color: var(--azul-profundo);
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 0.9rem;
+            transition: color 0.2s;
+        }
+
+        .footer-links a:hover {
+            color: var(--turquesa);
+        }
+
+        .footer-bottom {
+            border-top: 2px solid var(--bg-ligero);
+            padding-top: 20px;
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            font-size: 0.85rem;
+            color: var(--texto-claro);
+        }
+
+        /* ---------- RESPONSIVE ---------- */
+        @media (max-width: 1024px) {
+            .hero-grid {
+                grid-template-columns: 1fr;
+                text-align: center;
+                gap: 40px;
+            }
+
+            .hero-text h1 {
+                font-size: 3rem;
+            }
+
+            .hero-text p,
+            .hero-bullets {
+                max-width: 100%;
+                margin-left: auto;
+                margin-right: auto;
+            }
+
+            .hero-bullets {
+                align-items: center;
+            }
+
+            .hero-buttons {
+                justify-content: center;
+            }
+
+            .login-card {
+                max-width: 380px;
+            }
+
+            .section-title {
+                font-size: 2.4rem;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .header-inner {
+                flex-wrap: wrap;
+                gap: 12px;
+            }
+
+            nav {
+                display: none;
+            }
+
+            .hero-text h1 {
+                font-size: 2.2rem;
+            }
+
+            .footer-grid {
+                flex-direction: column;
+                text-align: center;
+            }
+
+            .footer-links {
+                justify-content: center;
+                flex-wrap: wrap;
+            }
+
+            .footer-bottom {
+                flex-direction: column;
+                text-align: center;
+                gap: 8px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- HEADER -->
+    <header>
+        <div class="container header-inner">
+            <a href="#" class="logo-wrap">
+                <span class="icon">⚡</span>
+                <span class="brand">Club Manager</span>
+            </a>
+            <nav>
+                <a href="#modulos">Módulos</a>
+                <a href="#precios">Precios</a>
+                <a href="#contacto" class="btn-nav-cta">Solicitar demo</a>
+            </nav>
+        </div>
+    </header>
+
+    <!-- HERO + LOGIN -->
+    <section class="hero">
+        <div class="container hero-grid">
+
+            <!-- Lado Izquierdo: Texto y propuesta -->
+            <div class="hero-text">
+                <span class="section-label" style="text-align:left;">★ Software para clubes</span>
+                <h1>
+                    Gestión deportiva <br>
+                    <span class="highlight">sin fricción.</span>
+                </h1>
+                <p>
+                    Centraliza atletas, entrenadores, finanzas y planes de entrenamiento en una sola plataforma diseñada
+                    para clubes modernos.
+                </p>
+                <ul class="hero-bullets">
+                    <li><span>✓</span> Módulo de Atletas (médico, académico, acudientes)</li>
+                    <li><span>✓</span> Control de Pagos y Asistencia automatizada</li>
+                    <li><span>✓</span> Planes de Entrenamiento jerárquicos y Tests</li>
+                    <li><span>✓</span> Dashboard con KPIs en tiempo real</li>
+                </ul>
+                <div class="hero-buttons">
+                    <a href="#modulos" class="btn-secondary">Ver todos los módulos</a>
+                    <a href="#contacto" class="btn-primary">Comenzar prueba</a>
+                </div>
+            </div>
+
+            <!-- Lado Derecho: Panel de Inicio de Sesión -->
+            <div class="login-card">
+                <h3>Accede a tu club</h3>
+                <p class="login-sub">Inicia sesión con tu identificación</p>
+                <form>
+                    <div class="form-group">
+                        <label>Número de identificación</label>
+                        <div class="input-wrapper">
+                            <span class="icon">🪪</span>
+                            <input type="text" placeholder="Ej. 1140892301">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Contraseña</label>
+                        <div class="input-wrapper">
+                            <span class="icon">🔒</span>
+                            <input type="password" placeholder="••••••">
+                            <span class="eye-icon">👁️</span>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn-login">Ingresar →</button>
+                </form>
+                <div class="demo-cta">
+                    ¿Eres nuevo? <a href="#contacto">Solicita una demo</a>
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- MÓDULOS -->
+    <section id="modulos" class="modulos">
+        <div class="container">
+            <span class="section-label">Módulos documentados</span>
+            <h2 class="section-title">Todo lo que necesita tu club</h2>
+            <p class="section-subtitle">Desde la autenticación hasta los planes de entrenamiento, cada módulo está
+                diseñado para escalar con tu negocio.</p>
+
+            <div class="modules-grid">
+
+                <div class="module-card">
+                    <span class="icon">👥</span>
+                    <h3>Atletas y Grupos</h3>
+                    <p>Gestión completa con información médica, académica, acudientes y grupos con horarios detallados y
+                        múltiples entrenadores.</p>
+                </div>
+
+                <div class="module-card">
+                    <span class="icon">💳</span>
+                    <h3>Pagos y Finanzas</h3>
+                    <p>Registro de pagos, consultas en tiempo real y métricas financieras. Con control de asistencia
+                        masiva, estadísticas y alertas.</p>
+                </div>
+
+                <div class="module-card">
+                    <span class="icon">📊</span>
+                    <h3>Plan de Entrenamiento</h3>
+                    <p>Estructura jerárquica completa: Plan → Ciclo → Sesión → Ejercicio. Además, tests y evaluaciones
+                        físicas con plantillas y seguimiento.</p>
+                </div>
+
+                <div class="module-card">
+                    <span class="icon">📈</span>
+                    <h3>Dashboard y Control</h3>
+                    <p>KPIs, alertas y gráficos dinámicos. Incluye gestión de Clubes (CRUD, suscripciones, permisos),
+                        Categorías y Registro Público.</p>
+                </div>
+
+            </div>
+
+            <!-- Detalles extra con listas -->
+            <div
+                style="margin-top: 48px; display: grid; grid-template-columns: 1fr 1fr; gap: 24px; background: var(--blanco); padding: 32px; border-radius: 16px; border: 2px solid rgba(22, 75, 112, 0.06);">
+                <div>
+                    <h4 style="font-family: 'DM Serif Display'; font-size: 1.3rem; margin-bottom: 8px;">Gestión de
+                        Usuarios</h4>
+                    <ul style="list-style: none; color: var(--texto-claro);">
+                        <li style="padding:4px 0;">✓ Autenticación y gestión de permisos</li>
+                        <li style="padding:4px 0;">✓ Control de suscripciones y roles</li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 style="font-family: 'DM Serif Display'; font-size: 1.3rem; margin-bottom: 8px;">Landing y
+                        Registro</h4>
+                    <ul style="list-style: none; color: var(--texto-claro);">
+                        <li style="padding:4px 0;">✓ Landing Page personalizable (gestión de contenido e imágenes)</li>
+                        <li style="padding:4px 0;">✓ Registro público de atletas</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CTA FINAL -->
+    <section id="contacto" class="cta-bottom">
+        <div class="container">
+            <h2>¿Listo para digitalizar tu club?</h2>
+            <p>Más de 50 clubes ya confían en nuestra plataforma. Solicita una demo y te mostramos cómo.</p>
+            <a href="#" class="btn-primary">Solicitar demo ahora</a>
+            <div style="margin-top: 16px; color: rgba(255,255,255,0.5); font-size:0.8rem;">
+                * Incluye pruebas gratuitas de todos los módulos por 15 días.
+            </div>
+        </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer>
+        <div class="container">
+            <div class="footer-grid">
+                <div class="footer-brand">
+                    <div class="logo-wrap" style="margin-bottom: 4px;">
+                        <span class="icon" style="border-color: transparent; background: var(--bg-ligero);">⚡</span>
+                        <span class="brand" style="font-size:1.2rem;">Club Manager</span>
+                    </div>
+                    <p>Desarrollado por Osdosoft · Software que impulsa tu negocio.</p>
+                </div>
+                <div class="footer-links">
+                    <a href="#modulos">Módulos</a>
+                    <a href="#">Política de privacidad</a>
+                    <a href="#">Términos</a>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <span>© 2026 Club Manager · Todos los derechos reservados.</span>
+                <span>Hecho con ⚡ en Colombia</span>
+            </div>
+        </div>
+    </footer>
+
+</body>
+
+</html>

@@ -67,7 +67,9 @@ def create_club():
     """
     Create a New Club (Super Admin Only)
     """
-    data = request.get_json()
+    data = request.get_json() or {}
+    if not data.get('name'):
+        return jsonify({"error": "El nombre del club es requerido"}), 400
     if Club.query.filter_by(name=data['name']).first():
         return jsonify({"error": "Club name already exists"}), 400
     
@@ -87,6 +89,35 @@ def create_club():
         show_features=data.get('show_features', True)
     )
     db.session.add(new_club)
+    db.session.flush()
+
+    # Optionally create the first admin for this club
+    admin_data = data.get('admin') or {}
+    if data.get('create_admin') and admin_data:
+        required = ['identification_number', 'password', 'first_name', 'last_name']
+        missing = [f for f in required if not str(admin_data.get(f, '')).strip()]
+        if missing:
+            db.session.rollback()
+            return jsonify({"error": f"Faltan campos del admin: {', '.join(missing)}"}), 400
+
+        identification_number = str(admin_data.get('identification_number')).strip()
+        if User.query.filter_by(identification_number=identification_number).first():
+            db.session.rollback()
+            return jsonify({"error": "Ya existe un usuario con ese número de identificación"}), 400
+
+        admin_user = User(
+            identification_number=identification_number,
+            email=(admin_data.get('email') or '').strip(),
+            first_name=str(admin_data.get('first_name')).strip(),
+            last_name=str(admin_data.get('last_name')).strip(),
+            role='ADMIN',
+            club_id=new_club.id,
+            phone=(admin_data.get('phone') or '').strip(),
+            is_active=True
+        )
+        admin_user.set_password(admin_data.get('password'))
+        db.session.add(admin_user)
+
     db.session.commit()
     return jsonify(club_schema.dump(new_club)), 201
 

@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { authService } from '../../../services/authService';
 import { userService } from '../../../services/userService';
+import { api } from '../../../services/api';
 import Modal from '../../../components/UI/Modal';
 import { useToast } from '../../../contexts/ToastContext';
 import ConfirmModal from '../../../components/UI/ConfirmModal';
@@ -70,6 +71,8 @@ const TrainerList = () => {
   // Delete
   const [isConfirmOpen, setIsConfirmOpen] = useState(false);
   const [trainerToDelete, setTrainerToDelete] = useState(null);
+  const [inviteLink, setInviteLink] = useState('');
+  const [inviteLoading, setInviteLoading] = useState(false);
 
   useEffect(() => { fetchTrainers(); }, []);
 
@@ -209,6 +212,16 @@ const TrainerList = () => {
           <div className="mini-icon" style={{ background: '#FEF2F2', color: '#EF4444' }}>🔴</div>
         </div>
       </div>
+
+      {inviteLink && (
+        <div style={{marginBottom:12,padding:12,border:'1px solid var(--border-soft)',borderRadius:10,background:'var(--bg-subtle)'}}>
+          <div style={{fontSize:12,color:'var(--text-muted)',marginBottom:6}}>Link de registro de entrenador (compártelo por WhatsApp/correo):</div>
+          <div style={{display:'flex',gap:8}}>
+            <input className="form-input" value={inviteLink} readOnly />
+            <button className="btn-secondary" onClick={async ()=>{ await navigator.clipboard.writeText(inviteLink); showSuccess('Link copiado'); }}>Copiar</button>
+          </div>
+        </div>
+      )}
 
       {/* Table Card */}
       <div className="table-card">

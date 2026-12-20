@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate, useSearchParams, Link } from 'react-router-dom';
 import { api } from '../services/api';
+import { useToast } from '../contexts/ToastContext';
 
 // Icons inline to avoid dependency issues
 const IconUser = () => <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" /><circle cx="12" cy="7" r="4" /></svg>;
@@ -38,13 +39,18 @@ const AthleteRegistration = () => {
     const navigate = useNavigate();
     const [searchParams] = useSearchParams();
     const clubSlug = searchParams.get('club');
+    const inviteToken = searchParams.get('token');
 
-    const { showError, showSuccess } = useToast(); // Use toast for errors/success
+    const { showError, showSuccess } = useToast();
     const [clubs, setClubs] = useState([]);
     const [clubInfo, setClubInfo] = useState(null);
+    const [inviteRole, setInviteRole] = useState('ATHLETE');
+    const [inviteGroup, setInviteGroup] = useState(null);
     const [step, setStep] = useState(1);
     const [loading, setLoading] = useState(true);
     const [submitting, setSubmitting] = useState(false);
+    const [error, setError] = useState('');
+    const [success, setSuccess] = useState('');
 
     const [form, setForm] = useState({
         club_id: '',
@@ -80,23 +86,31 @@ const AthleteRegistration = () => {
     useEffect(() => {
         const fetchData = async () => {
             try {
-                const clubsData = await api('/registration/clubs');
-                setClubs(clubsData);
-                if (clubSlug) {
-                    const matched = clubsData.find(c => c.slug === clubSlug);
-                    if (matched) {
-                        setClubInfo(matched);
-                        setForm(prev => ({ ...prev, club_id: matched.id }));
+                if (inviteToken) {
+                    const invite = await api(`/registration/invite/${inviteToken}`);
+                    setInviteRole(invite.role || 'ATHLETE');
+                    setInviteGroup(invite.group || null);
+                    setClubInfo(invite.club || null);
+                    setForm(prev => ({ ...prev, club_id: invite.club?.id || '' }));
+                } else {
+                    const clubsData = await api('/registration/clubs');
+                    setClubs(clubsData);
+                    if (clubSlug) {
+                        const matched = clubsData.find(c => c.slug === clubSlug);
+                        if (matched) {
+                            setClubInfo(matched);
+                            setForm(prev => ({ ...prev, club_id: matched.id }));
+                        }
                     }
                 }
             } catch (err) {
-                // Ignore
+                showError(err.message || 'No se pudo cargar el registro');
             } finally {
                 setLoading(false);
             }
         };
         fetchData();
-    }, [clubSlug]);
+    }, [clubSlug, inviteToken]);
 
     const handleChange = (field, value) => {
         setForm((prev) => ({ ...prev, [field]: value }));
@@ -148,51 +162,53 @@ const AthleteRegistration = () => {
 
     const handleSubmit = async (e) => {
         e.preventDefault();
-        setError('');
-        setSuccess('');
+        // clear
 
         // Validación de contraseña mejorada
         if (form.password !== form.confirm_password) {
-            setError('Las contraseñas no coinciden');
+            showError('Las contraseñas no coinciden');
             return;
         }
-        if (passwordErrors.length > 0) {
-            setError('La contraseña no cumple con los requisitos de seguridad');
+        if (form.password.length < 6) {
+            showError('La contraseña debe tener al menos 6 caracteres');
             return;
         }
 
         setSubmitting(true);
         try {
+            const payload = { ...form, role: inviteRole };
+            if (inviteToken) payload.token = inviteToken;
+            if (inviteGroup?.id) payload.group_id = inviteGroup.id;
             const result = await api('/registration/register', {
                 method: 'POST',
-                body: JSON.stringify(form),
+                body: JSON.stringify(payload),
             });
             setSuccess(result.message || 'Registro exitoso');
             // Redirigir a la landing/login del club
             const redirectSlug = clubSlug || result.club_slug;
             setTimeout(() => navigate(`/${redirectSlug}`), 2000);
         } catch (err) {
-            setError(err.message || 'Error al registrar');
+            showError(err.message || 'Error al registrar');
         } finally {
             setSubmitting(false);
         }
     };
 
     const nextStep = () => {
-        setError('');
+        
         if (step === 1) {
             if (!form.first_name || !form.last_name || !form.identification_number) {
-                setError('Los campos marcados son obligatorios');
+                showError('Los campos marcados son obligatorios');
                 return;
             }
             if (!form.club_id) {
-                setError('Selecciona un club');
+                showError('Selecciona un club');
                 return;
             }
         }
         if (step === 2) {
             if (!form.email && !form.phone) {
-                setError('Ingresa al menos un email o teléfono de contacto');
+                showError('Ingresa al menos un email o teléfono de contacto');
                 return;
             }
         }
@@ -200,7 +216,7 @@ const AthleteRegistration = () => {
     };
 
     const prevStep = () => {
-        setError('');
+        
         setStep(prev => Math.max(prev - 1, 1));
     };
 
@@ -210,12 +226,12 @@ const AthleteRegistration = () => {
 
         // Validate file size (max 5MB)
         if (file.size > 5 * 1024 * 1024) {
-            setError('La imagen es demasiado grande. Máximo 5MB.');
+            showError('La imagen es demasiado grande. Máximo 5MB.');
             return;
         }
 
         setUploadingPhoto(true);
-        setError('');
+        
 
         try {
             const formData = new FormData();
@@ -235,7 +251,7 @@ const AthleteRegistration = () => {
 
             handleChange('photo_url', data.url);
         } catch (err) {
-            setError(err.message || 'Error al subir la foto');
+            showError(err.message || 'Error al subir la foto');
         } finally {
             setUploadingPhoto(false);
         }
@@ -279,8 +295,8 @@ const AthleteRegistration = () => {
                                     <span>{clubInfo.sport}</span>
                                 </div>
                             </div>
-                            <h2>Registro de Atleta</h2>
-                            <p>Completa tus datos en pocos pasos y forma parte de nuestro equipo.</p>
+                            <h2>{inviteRole === 'TRAINER' ? 'Registro de Entrenador' : 'Registro de Atleta'}</h2>
+                            <p>{inviteRole === 'TRAINER' ? 'Completa tus datos para unirte al cuerpo técnico del club.' : 'Completa tus datos en pocos pasos y forma parte de nuestro equipo.'}</p>
                         </>
                     ) : (
                         <>

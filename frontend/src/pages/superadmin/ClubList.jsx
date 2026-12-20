@@ -24,6 +24,15 @@ const ClubList = () => {
     welcome_message: '',
     show_features: true,
   });
+  const [createAdmin, setCreateAdmin] = useState(true);
+  const [adminForm, setAdminForm] = useState({
+    first_name: '',
+    last_name: '',
+    identification_number: '',
+    email: '',
+    phone: '',
+    password: ''
+  });
   const [uploadingLogo, setUploadingLogo] = useState(false);
   const logoInputRef = useRef(null);
   const { showError, showSuccess } = useToast();
@@ -59,6 +68,7 @@ const ClubList = () => {
         welcome_message: club.welcome_message || '',
         show_features: club.show_features !== false,
       });
+      setCreateAdmin(false);
     } else {
       setEditingClub(null);
       setFormData({
@@ -74,6 +84,8 @@ const ClubList = () => {
         welcome_message: '',
         show_features: true,
       });
+      setCreateAdmin(true);
+      setAdminForm({ first_name: '', last_name: '', identification_number: '', email: '', phone: '', password: '' });
     }
     setShowModal(true);
   };
@@ -83,13 +95,24 @@ const ClubList = () => {
     try {
       if (editingClub) {
         await clubService.updateClub(editingClub.id, formData);
+        showSuccess('Club actualizado correctamente');
       } else {
-        await clubService.createClub(formData);
+        const payload = { ...formData };
+        if (createAdmin) {
+          if (!adminForm.first_name || !adminForm.last_name || !adminForm.identification_number || !adminForm.password) {
+            showError('Completa los datos del administrador del club');
+            return;
+          }
+          payload.create_admin = true;
+          payload.admin = { ...adminForm };
+        }
+        await clubService.createClub(payload);
+        showSuccess(createAdmin ? 'Club y administrador creados correctamente' : 'Club creado correctamente');
       }
       setShowModal(false);
       fetchClubs();
     } catch (error) {
-      alert('Error: ' + (error.message || 'Error al procesar la solicitud'));
+      showError(error.message || 'Error al procesar la solicitud');
     }
   };
 
@@ -339,6 +362,45 @@ const ClubList = () => {
                 onChange={(e) => setFormData({ ...formData, description: e.target.value })}
               ></textarea>
             </div>
+
+            {!editingClub && (
+              <>
+                <div style={{ borderTop: '1px solid var(--border-soft)', margin: '8px 0' }}></div>
+                <h4 style={{ fontSize: '0.85rem', color: 'var(--brand-600)', fontWeight: 700, marginBottom: '4px' }}>ADMINISTRADOR DEL CLUB</h4>
+                <label style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '0.9rem', marginBottom: '10px', cursor: 'pointer' }}>
+                  <input type="checkbox" checked={createAdmin} onChange={(e) => setCreateAdmin(e.target.checked)} />
+                  Crear el primer administrador ahora
+                </label>
+                {createAdmin && (
+                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' }}>
+                    <div className="form-group" style={{ margin: 0 }}>
+                      <label className="form-label">Nombre</label>
+                      <input className="form-input" value={adminForm.first_name} onChange={(e) => setAdminForm({ ...adminForm, first_name: e.target.value })} placeholder="Nombre" />
+                    </div>
+                    <div className="form-group" style={{ margin: 0 }}>
+                      <label className="form-label">Apellido</label>
+                      <input className="form-input" value={adminForm.last_name} onChange={(e) => setAdminForm({ ...adminForm, last_name: e.target.value })} placeholder="Apellido" />
+                    </div>
+                    <div className="form-group" style={{ margin: 0 }}>
+                      <label className="form-label">Identificación</label>
+                      <input className="form-input" value={adminForm.identification_number} onChange={(e) => setAdminForm({ ...adminForm, identification_number: e.target.value })} placeholder="Cédula / ID" />
+                    </div>
+                    <div className="form-group" style={{ margin: 0 }}>
+                      <label className="form-label">Teléfono</label>
+                      <input className="form-input" value={adminForm.phone} onChange={(e) => setAdminForm({ ...adminForm, phone: e.target.value })} placeholder="Teléfono" />
+                    </div>
+                    <div className="form-group" style={{ margin: 0 }}>
+                      <label className="form-label">Correo</label>
+                      <input type="email" className="form-input" value={adminForm.email} onChange={(e) => setAdminForm({ ...adminForm, email: e.target.value })} placeholder="correo@club.com" />
+                    </div>
+                    <div className="form-group" style={{ margin: 0 }}>
+                      <label className="form-label">Contraseña</label>
+                      <input type="password" className="form-input" value={adminForm.password} onChange={(e) => setAdminForm({ ...adminForm, password: e.target.value })} placeholder="Contraseña inicial" />
+                    </div>
+                  </div>
+                )}
+              </>
+            )}
 
             <div style={{ borderTop: '1px solid var(--border-soft)', margin: '8px 0' }}></div>
             <h4 style={{ fontSize: '0.85rem', color: 'var(--brand-600)', fontWeight: 700, marginBottom: '4px' }}>PERSONALIZACIÓN DEL LOGIN</h4>
