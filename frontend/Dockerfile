@@ -1,6 +1,8 @@
 # Stage 1: Build the React application
 FROM node:20-alpine as build-stage
 WORKDIR /app
+# La VM tiene ~1 GB de RAM; el build de Vite puede morir por heap. Usar swap via max-old-space-size.
+ENV NODE_OPTIONS=--max-old-space-size=2048
 COPY package*.json ./
 RUN npm install
 COPY . .

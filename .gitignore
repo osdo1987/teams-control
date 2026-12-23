@@ -45,3 +45,7 @@ Thumbs.db
 # SSH Keys (MUY IMPORTANTE)
 *.key
 *.pem
+
+# Production env files
+.env.prod
+.env.production
